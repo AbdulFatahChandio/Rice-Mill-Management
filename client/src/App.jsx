@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { FaBoxes, FaBoxOpen, FaBriefcase, FaBuilding, FaChartBar, FaClock, FaCoins, FaCogs, FaFileInvoice, FaFlask, FaIdBadge, FaLayerGroup, FaRoute, FaShoppingCart, FaSignOutAlt, FaThLarge, FaTruck, FaUserCheck, FaUsers, FaWallet, FaWarehouse, FaWrench } from 'react-icons/fa';
 import { api } from './api';
 import { TABLE_LIST } from './config';
 import ReportsPage from './ReportsPage.jsx';
@@ -54,6 +55,28 @@ function ProtectedRoutes() {
   return localStorage.getItem('token') ? <Outlet /> : <Navigate to="/login" replace />;
 }
 
+const tableIcons = {
+  farmers: FaUsers,
+  customers: FaUserCheck,
+  employees: FaIdBadge,
+  departments: FaBuilding,
+  shifts: FaClock,
+  godowns: FaWarehouse,
+  machines: FaCogs,
+  vehicles: FaTruck,
+  products: FaBoxOpen,
+  suppliers: FaBriefcase,
+  purchases: FaShoppingCart,
+  qualityTests: FaFlask,
+  batches: FaLayerGroup,
+  sales: FaFileInvoice,
+  payments: FaWallet,
+  inventory: FaBoxes,
+  maintenance: FaWrench,
+  trips: FaRoute,
+  expenses: FaCoins
+};
+
 function Layout() {
   function logout() {
     localStorage.removeItem('token');
@@ -68,17 +91,20 @@ function Layout() {
           <span><strong>Rice Mill</strong><small>Management System</small></span>
         </Link>
         <nav className="side-nav">
-          <NavLink end to="/" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}><span>◫</span>Dashboard</NavLink>
+          <NavLink end to="/" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}><FaThLarge aria-hidden="true" />Dashboard</NavLink>
           <p className="nav-caption">OPERATIONS</p>
-          {TABLE_LIST.map((item) => (
-            <NavLink key={item.key} to={`/tables/${item.key}`} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-              <span className="nav-dot">•</span>{item.title}
-            </NavLink>
-          ))}
+          {TABLE_LIST.map((item) => {
+            const Icon = tableIcons[item.key];
+            return (
+              <NavLink key={item.key} to={`/tables/${item.key}`} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                <Icon aria-hidden="true" />{item.title}
+              </NavLink>
+            );
+          })}
           <p className="nav-caption">INSIGHTS</p>
-          <NavLink to="/reports" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}><span>▤</span>Reports</NavLink>
+          <NavLink to="/reports" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}><FaChartBar aria-hidden="true" />Reports</NavLink>
         </nav>
-        <button className="logout-button" onClick={logout}><span>↪</span>Sign out</button>
+        <button className="logout-button" onClick={logout}><FaSignOutAlt aria-hidden="true" />Sign out</button>
       </aside>
       <main className="main-area">
         <header className="topbar">
