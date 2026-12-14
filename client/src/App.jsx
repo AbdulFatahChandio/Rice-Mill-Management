@@ -5,6 +5,7 @@ import { api } from './api';
 import { Card, FormField, Layout, LoadingState, PageHeader, ToastProvider } from './Ui.jsx';
 import ReportsPage from './ReportsPage.jsx';
 import TablePage from './TablePage.jsx';
+import DashboardCharts from './DashboardCharts.jsx';
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -77,10 +78,23 @@ function formatMetric(value, type) {
 
 function DashboardPage() {
   const [stats, setStats] = useState(null);
+  const [chartData, setChartData] = useState({ purchases: [], sales: [], stock: [] });
   const [loading, setLoading] = useState(true);
+  const [chartsLoading, setChartsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [chartsError, setChartsError] = useState('');
   useEffect(() => {
     api.get('/dashboard').then(setStats).catch((requestError) => setError(requestError.message)).finally(() => setLoading(false));
+  }, []);
+  useEffect(() => {
+    let active = true;
+    Promise.all([api.get('/paddy_purchase'), api.get('/sale_invoice'), api.get('/reports/stock')])
+      .then(([purchases, sales, stock]) => {
+        if (active) setChartData({ purchases, sales, stock });
+      })
+      .catch((requestError) => { if (active) setChartsError(requestError.message); })
+      .finally(() => { if (active) setChartsLoading(false); });
+    return () => { active = false; };
   }, []);
 
   return (
@@ -96,6 +110,7 @@ function DashboardPage() {
           </Card>
         ))}
       </div>
+      <DashboardCharts data={chartData} loading={chartsLoading} error={chartsError} />
       <Card className="welcome-panel">
         <div><p className="eyebrow">GET STARTED</p><h2>Keep your operations moving</h2><p className="muted">Manage purchases, milling batches, sales, and inventory from one place.</p></div>
         <div className="welcome-actions"><Link to="/tables/batches">View milling batches</Link><Link to="/reports">Open reports</Link></div>
